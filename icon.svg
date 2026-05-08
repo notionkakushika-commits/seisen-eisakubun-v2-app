@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00bcd4"/>
+      <stop offset="50%" stop-color="#2196f3"/>
+      <stop offset="100%" stop-color="#7e57c2"/>
+    </linearGradient>
+    <linearGradient id="dolphinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e1f5fe"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background with rounded corners (iOS style 22% radius) -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+
+  <!-- Decorative waves at bottom -->
+  <path d="M 0 420 Q 128 390, 256 410 T 512 420 L 512 470 L 0 470 Z"
+        fill="rgba(255,255,255,0.16)"/>
+  <path d="M 0 450 Q 100 432, 200 442 T 380 442 T 512 450 L 512 510 L 0 510 Z"
+        fill="rgba(255,255,255,0.10)"/>
+
+  <!-- Dolphin (jumping/curving pose, facing right) -->
+  <g fill="url(#dolphinGrad)">
+    <!-- Main body silhouette -->
+    <path d="M 95 315
+             Q 90 305, 95 295
+             Q 105 280, 130 280
+             Q 175 250, 230 215
+             Q 290 185, 350 195
+             Q 400 210, 425 245
+             Q 440 265, 425 285
+             L 470 270
+             Q 482 270, 482 282
+             L 462 300
+             Q 480 312, 482 328
+             Q 478 340, 462 332
+             L 432 312
+             Q 412 332, 380 335
+             Q 320 345, 230 343
+             Q 150 340, 110 335
+             Q 92 328, 95 315 Z"/>
+
+    <!-- Dorsal fin -->
+    <path d="M 252 198
+             Q 260 145, 290 135
+             Q 305 145, 312 195
+             Q 295 200, 270 200 Z"/>
+  </g>
+
+  <!-- Eye -->
+  <circle cx="170" cy="278" r="9" fill="#1a1a2e"/>
+  <circle cx="172" cy="276" r="3" fill="#ffffff"/>
+
+  <!-- Mouth / snout line -->
+  <path d="M 95 302 Q 115 295, 140 290"
+        stroke="#7fb8c4" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

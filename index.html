@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon_192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon_512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon_180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="精選英作文">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2196f3">
+<title>精選英作文 ダッシュボード</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Helvetica Neue", sans-serif;
+    background: #f4efe2;
+    color: #1a1a2e;
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+    padding: 24px 28px 80px;
+  }
+
+  /* ── 背景の流れる曲線 ── */
+  .bg-wave {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 55vw;
+    max-width: 700px;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.16;
+  }
+  .bg-wave-2 {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 45vw;
+    max-width: 540px;
+    height: 60vh;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.10;
+    transform: scaleX(-1);
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── ヘッダー ── */
+  .app-header {
+    margin-bottom: 40px;
+    padding: 8px 0 28px;
+    border-bottom: 1px solid #e5dec8;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+  }
+  .brand-logo {
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #1a1a2e;
+    line-height: 1.1;
+    position: relative;
+    padding-left: 18px;
+  }
+  .brand-logo::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 6px;
+    height: 32px;
+    background: linear-gradient(180deg, #00bcd4 0%, #7e57c2 100%);
+    border-radius: 3px;
+  }
+  .brand-side { padding-bottom: 6px; }
+  .brand-tagline {
+    font-size: 14px;
+    color: #475569;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+  .brand-meta {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 2px;
+    letter-spacing: 0.04em;
+  }
+  .header-counter {
+    text-align: right;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .header-counter strong {
+    display: block;
+    font-size: 26px;
+    background: linear-gradient(135deg, #00bcd4 0%, #7e57c2 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 800;
+    margin-bottom: 4px;
+    letter-spacing: 0.02em;
+  }
+
+  /* ── カテゴリー ── */
+  .category { margin-bottom: 38px; }
+  .cat-header {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 16px;
+    padding: 0 4px;
+  }
+  .cat-num {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    background: linear-gradient(135deg, var(--cat-c1), var(--cat-c2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .cat-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1a1a2e;
+    letter-spacing: 0.02em;
+  }
+  .cat-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--cat-c1) 0%, transparent 100%);
+    opacity: 0.35;
+  }
+
+  /* ── カード ── */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    position: relative;
+    padding: 28px 24px 22px;
+    background: #fbf8f0;
+    border: 1.5px solid #ece4d2;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+    display: block;
+    min-height: 130px;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--cat-c1) 0%, var(--cat-c2) 100%);
+    opacity: 0;
+    transition: opacity 0.28s;
+    z-index: 0;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--cat-c1), var(--cat-c2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.28s;
+    z-index: 1;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--cat-c1);
+    box-shadow: 0 16px 36px -12px rgba(60, 40, 100, 0.22);
+  }
+  .card:hover::before { opacity: 0.06; }
+  .card:hover::after { transform: scaleX(1); }
+
+  .card-num {
+    position: relative;
+    z-index: 1;
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--cat-c1), var(--cat-c2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 12px;
+    letter-spacing: -0.04em;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  }
+  .card-title {
+    position: relative;
+    z-index: 1;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a1a2e;
+    line-height: 1.45;
+  }
+  .card-arrow {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--cat-c1), var(--cat-c2));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    z-index: 2;
+    opacity: 0;
+    transform: translateX(-8px) scale(0.8);
+    transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+  .card:hover .card-arrow {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+
+  /* 準備中（locked） */
+  .card.locked {
+    opacity: 0.42;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  .card.locked .card-num {
+    background: linear-gradient(135deg, #94a3b8, #cbd5e1);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .card.locked .card-tag {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    font-size: 10px;
+    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    z-index: 2;
+  }
+
+  /* ── カテゴリーカラーパレット ── */
+  .cat-1 { --cat-c1: #00bcd4; --cat-c2: #29b6f6; }
+  .cat-2 { --cat-c1: #29b6f6; --cat-c2: #5c6bc0; }
+  .cat-3 { --cat-c1: #3f51b5; --cat-c2: #5e35b1; }
+  .cat-4 { --cat-c1: #5e35b1; --cat-c2: #7e57c2; }
+  .cat-5 { --cat-c1: #7e57c2; --cat-c2: #ab47bc; }
+  .cat-6 { --cat-c1: #c2185b; --cat-c2: #7e57c2; }
+
+  /* ── 古いブラウザ向けグラデーションテキストフォールバック ── */
+  @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+    .card-num, .cat-num, .header-counter strong {
+      color: #2196f3 !important;
+      background: none !important;
+      -webkit-text-fill-color: initial !important;
+    }
+  }
+
+  /* ── モバイル ── */
+  @media (max-width: 720px) {
+    body { padding: 16px 14px 60px; }
+    .brand-logo { font-size: 28px; }
+    .brand-logo::before { height: 24px; top: 4px; }
+    .header-counter strong { font-size: 22px; }
+    .card { padding: 22px 18px 18px; min-height: 110px; }
+    .card-num { font-size: 42px; }
+    .card-title { font-size: 13.5px; }
+    .cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .bg-wave, .bg-wave-2 { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── 背景の流れる曲線（教科書カバー風） ── -->
+<svg class="bg-wave" viewBox="0 0 700 1200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMid slice">
+  <defs>
+    <linearGradient id="dwg1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00bcd4"/>
+      <stop offset="50%" stop-color="#2196f3"/>
+      <stop offset="100%" stop-color="#7e57c2"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#dwg1)" stroke-width="1.2" fill="none" opacity="0.7">
+    <path d="M700,80 Q460,300 580,500 T500,900 Q460,1050 700,1180"/>
+    <path d="M700,140 Q430,330 560,520 T470,910 Q440,1060 700,1190" opacity="0.85"/>
+    <path d="M700,200 Q400,360 540,540 T440,920 Q420,1070 700,1200" opacity="0.7"/>
+    <path d="M700,260 Q380,420 500,580 T400,940 Q380,1090 700,1220" opacity="0.6"/>
+    <path d="M700,320 Q360,420 500,580 T400,940 Q380,1090 700,1210" opacity="0.5"/>
+  </g>
+</svg>
+
+<svg class="bg-wave-2" viewBox="0 0 540 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMax slice">
+  <g stroke="url(#dwg1)" stroke-width="1" fill="none" opacity="0.55">
+    <path d="M0,600 Q160,460 80,300 T200,80"/>
+    <path d="M0,580 Q170,450 90,290 T210,70"/>
+    <path d="M0,560 Q180,440 100,280 T220,60"/>
+    <path d="M0,540 Q190,430 110,270 T230,50"/>
+  </g>
+</svg>
+
+<div class="container">
+
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">精選英作文</div>
+      <div class="brand-side">
+        <div class="brand-tagline">練習アプリ V2</div>
+        <div class="brand-meta">英文法・語法・熟語 問題集</div>
+      </div>
+    </div>
+    <div class="header-counter">
+      <strong>全 18 章</strong>
+      章を選んで練習を始める
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── PART 01: 時制・態・助動詞 ── -->
+    <section class="category cat-1">
+      <header class="cat-header">
+        <span class="cat-num">PART 01</span>
+        <h2 class="cat-title">時制・態・助動詞</h2>
+        <div class="cat-line"></div>
+      </header>
+      <div class="cards">
+        <a class="card" href="practice.html?ch=1">
+          <div class="card-num">01</div>
+          <div class="card-title">時制・完了形</div>
+          <div class="card-arrow">→</div>
+        </a>
+        <a class="card" href="practice.html?ch=2">
+          <div class="card-num">02</div>
+          <div class="card-title">受動態</div>
+          <div class="card-arrow">→</div>
+        </a>
+        <a class="card" href="practice.html?ch=3">
+          <div class="card-num">03</div>
+          <div class="card-title">助動詞</div>
+          <div class="card-arrow">→</div>
+        </a>
+        <a class="card" href="practice.html?ch=4">
+          <div class="card-num">04</div>
+          <div class="card-title">仮定法</div>
+          <div class="card-arrow">→</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ── PART 02: 準動詞 ── -->
+    <section class="category cat-2">
+      <header class="cat-header">
+        <span class="cat-num">PART 02</span>
+        <h2 class="cat-title">準動詞</h2>
+        <div class="cat-line"></div>
+      </header>
+      <div class="cards">
+        <a class="card" href="practice.html?ch=5">
+          <div class="card-num">05</div>
+          <div class="card-title">不定詞</div>
+          <div class="card-arrow">→</div>
+        </a>
+        <a class="card" href="practice.html?ch=6">
+          <div class="card-num">06</div>
+          <div class="card-title">動名詞</div>
+          <div class="card-arrow">→</div>
+        </a>
+        <a class="card" href="practice.html?ch=7">
+          <div class="card-num">07</div>
+          <div class="card-title">分詞</div>
+          <div class="card-arrow">→</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ── PART 03: 節と関係 ── -->
+    <section class="category cat-3">
+      <header class="cat-header">
+        <span class="cat-num">PART 03</span>
+        <h2 class="cat-title">節と関係</h2>
+        <div class="cat-line"></div>
+      </header>
+      <div class="cards">
+        <a class="card" href="practice.html?ch=8">
+          <div class="card-num">08</div>
+          <div class="card-title">関係詞</div>
+          <div class="card-arrow">→</div>
+        </a>
+        <a class="card" href="practice.html?ch=9">
+          <div class="card-num">09</div>
+          <div class="card-title">接続詞</div>
+          <div class="card-arrow">→</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ── PART 04: 比較・代名詞・構文 ── -->
+    <section class="category cat-4">
+      <header class="cat-header">
+        <span class="cat-num">PART 04</span>
+        <h2 class="cat-title">比較・代名詞・構文</h2>
+        <div class="cat-line"></div>
+      </header>
+      <div class="cards">
+        <a class="card" href="practice.html?ch=10">
+          <div class="card-num">10</div>
+          <div class="card-title">比較</div>
+          <div class="card-arrow">→</div>
+        </a>
+        <a class="card" href="practice.html?ch=11">
+          <div class="card-num">11</div>
+          <div class="card-title">代名詞</div>
+          <div class="card-arrow">→</div>
+        </a>
+        <a class="card" href="practice.html?ch=12">
+          <div class="card-num">12</div>
+          <div class="card-title">主語と動詞の一致／否定／省略・倒置・強調</div>
+          <div class="card-arrow">→</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ── PART 05: 語法 ── -->
+    <section class="category cat-5">
+      <header class="cat-header">
+        <span class="cat-num">PART 05</span>
+        <h2 class="cat-title">語法</h2>
+        <div class="cat-line"></div>
+      </header>
+      <div class="cards">
+        <a class="card" href="practice.html?ch=13">
+          <div class="card-num">13</div>
+          <div class="card-title">動詞の語法</div>
+          <div class="card-arrow">→</div>
+        </a>
+        <a class="card" href="practice.html?ch=14">
+          <div class="card-num">14</div>
+          <div class="card-title">名詞の語法／数量を表す表現／前置詞の語法</div>
+          <div class="card-arrow">→</div>
+        </a>
+        <a class="card" href="practice.html?ch=15">
+          <div class="card-num">15</div>
+          <div class="card-title">形容詞の語法／副詞の語法</div>
+          <div class="card-arrow">→</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ── PART 06: 熟語 ── -->
+    <section class="category cat-6">
+      <header class="cat-header">
+        <span class="cat-num">PART 06</span>
+        <h2 class="cat-title">熟語</h2>
+        <div class="cat-line"></div>
+      </header>
+      <div class="cards">
+        <a class="card" href="practice.html?ch=16">
+          <div class="card-num">16</div>
+          <div class="card-title">形容詞を含む熟語／副詞のイメージで覚える熟語</div>
+          <div class="card-arrow">→</div>
+        </a>
+        <a class="card" href="practice.html?ch=17">
+          <div class="card-num">17</div>
+          <div class="card-title">前置詞のイメージで覚える熟語／名詞を含む熟語</div>
+          <div class="card-arrow">→</div>
+        </a>
+        <a class="card" href="practice.html?ch=18">
+          <div class="card-num">18</div>
+          <div class="card-title">副詞の働きを語る熟語／群前置詞／その他の重要熟語</div>
+          <div class="card-arrow">→</div>
+        </a>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>
